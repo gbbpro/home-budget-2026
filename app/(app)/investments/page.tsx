@@ -99,7 +99,7 @@ export default async function InvestmentsPage() {
                             <div className="flex items-center justify-between gap-3 text-sm">
                               <div className="min-w-0">
                                 <div className="font-semibold">{h.symbol}{h.name && <span className="ml-1 font-normal text-stone-500 dark:text-stone-400">{h.name}</span>}</div>
-                                <div className="text-xs text-stone-500 dark:text-stone-400">
+                                <div className="amt text-xs text-stone-500 dark:text-stone-400">
                                   {h.shares.toLocaleString("en-US", { maximumFractionDigits: 4 })} sh
                                   {h.priced ? ` @ ${usd(h.price!, true)}` : " · no price yet"}
                                 </div>

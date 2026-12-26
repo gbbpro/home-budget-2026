@@ -13,7 +13,8 @@ export const viewport: Viewport = {
 
 // Runs before the page paints so there's no flash of the wrong theme.
 // "theme" in localStorage is "light", "dark", or missing (follow the device).
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+// "hideAmounts" = "1" blurs every dollar amount (privacy mode).
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);if(localStorage.getItem('hideAmounts')==='1')document.documentElement.classList.add('privacy');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

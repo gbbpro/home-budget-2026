@@ -49,7 +49,7 @@ export default async function IncomePage() {
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
                         <div className="truncate font-medium">{i.name}</div>
-                        <div className="text-xs text-stone-500 dark:text-stone-400">
+                        <div className="amt text-xs text-stone-500 dark:text-stone-400">
                           {[i.owner, `${usd(i.amount, true)} ${freqLabel(i.frequency).toLowerCase()}`].filter(Boolean).join(" · ")}
                         </div>
                       </div>
