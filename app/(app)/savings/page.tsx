@@ -47,7 +47,7 @@ export default async function SavingsPage() {
               {a.goal ? (
                 <div className="mt-3">
                   <Bar value={a.total} max={a.goal} />
-                  <div className="mt-1 text-xs text-stone-500 dark:text-stone-400">
+                  <div className="amt mt-1 text-xs text-stone-500 dark:text-stone-400">
                     {a.total >= a.goal ? "✓ Goal reached" : `${usd(a.goal - a.total)} to go`} · goal {usd(a.goal)}
                   </div>
                 </div>

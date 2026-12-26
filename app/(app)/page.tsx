@@ -65,7 +65,7 @@ export default async function Overview() {
               <div className="text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">Total</div>
               <div className="text-3xl font-semibold tabular-nums">{usd(worth.total)}</div>
               {change30 !== null && (
-                <div className={`text-xs ${change30 >= 0 ? "text-brand-600 dark:text-brand-400" : "text-red-600 dark:text-red-400"}`}>
+                <div className={`amt text-xs ${change30 >= 0 ? "text-brand-600 dark:text-brand-400" : "text-red-600 dark:text-red-400"}`}>
                   {change30 >= 0 ? "+" : "−"}{usd(Math.abs(change30))} since {new Date(base!.date + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                 </div>
               )}
@@ -95,7 +95,7 @@ export default async function Overview() {
           </div>
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <div><span className="text-3xl font-semibold tabular-nums">{usd(balance)}</span> <span className="text-sm text-stone-500 dark:text-stone-400">saved</span></div>
-            <div className="text-sm text-stone-500 dark:text-stone-400">{usd(openTotal)} needed for open projects</div>
+            <div className="amt text-sm text-stone-500 dark:text-stone-400">{usd(openTotal)} needed for open projects</div>
           </div>
           <div className="mt-3"><Bar value={balance} max={openTotal} /></div>
 
@@ -108,7 +108,7 @@ export default async function Overview() {
                 <li key={p.id} className="flex items-center justify-between gap-3 py-2 text-sm">
                   <div className="min-w-0">
                     <div className="truncate font-medium">{p.name}</div>
-                    <div className="text-xs text-stone-500 dark:text-stone-400">{usd(p.remaining)} to go</div>
+                    <div className="amt text-xs text-stone-500 dark:text-stone-400">{usd(p.remaining)} to go</div>
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${

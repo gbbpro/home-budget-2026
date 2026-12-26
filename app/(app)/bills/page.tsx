@@ -71,7 +71,7 @@ export default async function BillsPage() {
                                 {b.name}
                                 {b.autopay && <span className="ml-2 rounded bg-brand-50 dark:bg-brand-900/40 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brand-700 dark:text-brand-300">Auto</span>}
                               </div>
-                              <div className="text-xs text-stone-500 dark:text-stone-400">
+                              <div className="amt text-xs text-stone-500 dark:text-stone-400">
                                 {[b.due_day ? `Due the ${ordinal(b.due_day)}` : null, b.frequency !== "monthly" ? `${usd(b.amount, true)} ${freqLabel(b.frequency).toLowerCase()}` : null, b.notes]
                                   .filter(Boolean).join(" · ") || "Tap to edit"}
                               </div>

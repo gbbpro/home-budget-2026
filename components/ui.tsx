@@ -5,7 +5,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{subtitle}</p>}
+        {subtitle && <p className={`mt-1 text-sm text-stone-500 dark:text-stone-400 ${subtitle.includes("$") ? "amt" : ""}`}>{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -22,7 +22,7 @@ export function Stat({ label, value, hint, tone = "default" }: { label: string; 
     <Card>
       <div className="text-xs font-medium uppercase tracking-wide text-stone-500 dark:text-stone-400">{label}</div>
       <div className={`mt-1 text-2xl font-semibold tabular-nums ${color}`}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-stone-500 dark:text-stone-400">{hint}</div>}
+      {hint && <div className={`mt-1 text-xs text-stone-500 dark:text-stone-400 ${hint.includes("$") ? "amt" : ""}`}>{hint}</div>}
     </Card>
   );
 }

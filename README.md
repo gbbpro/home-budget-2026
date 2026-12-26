@@ -8,6 +8,8 @@ A small private web app for two people to track:
 - **Home projects** – estimate, actual cost, priority, status, and target start/finish dates. The app forecasts the month the fund will be able to cover each project and flags any that won't be ready by their target start.
 - **Savings** – bank, savings, money market and CD accounts with balance, APY (estimated monthly interest) and an optional goal. Quick "update balance" box on each account.
 - **Investments** – brokerage, retirement, HSA and crypto accounts. Add each holding (ticker, shares, what you paid) to see value, gain/loss, today's change, allocation by account and top holdings. Prices are live if you add a Finnhub key, otherwise you type them in.
+- **Hide amounts** – the eye button in the header blurs every dollar figure, for opening the app when someone can see your screen. Each phone or computer remembers the setting, and amounts stay hidden the moment the app opens.
+- **Dark mode** – Auto (follows your device), Light or Dark from the header.
 - **Net worth trend** – every time a balance or price changes, today's totals are saved, and the Overview shows savings + investments over time.
 
 Built with Next.js 15 (App Router, server actions), Neon Postgres, and Tailwind. Login is email + password; a signed JWT is stored in an httpOnly cookie for 30 days. No Clerk or third-party auth.

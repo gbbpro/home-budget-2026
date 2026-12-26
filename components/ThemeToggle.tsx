@@ -58,7 +58,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       title={`Theme: ${LABEL[mode]}`}
     >
       <Icon mode={mode} />
-      {LABEL[mode]}
+      <span className="hidden sm:inline">{LABEL[mode]}</span>
     </button>
   );
 }

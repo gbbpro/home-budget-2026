@@ -27,3 +27,14 @@ html.dark { color-scheme: dark; }
 
 summary::-webkit-details-marker { display: none; }
 summary { list-style: none; }
+
+/* Privacy mode: the eye button in the header adds .privacy to <html>. */
+.amt, .tabular-nums { transition: filter 150ms ease; }
+html.privacy .amt,
+html.privacy .tabular-nums {
+  filter: blur(8px);
+  user-select: none;
+}
+html.privacy input[inputmode="decimal"]:not(:focus) {
+  -webkit-text-security: disc;
+}
