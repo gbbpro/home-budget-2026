@@ -4,9 +4,16 @@ export default {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Every value is a token from app/tokens.css.
       colors: {
-        brand: { 50: "#eef7f2", 100: "#d5ecdf", 300: "#9ae6b4", 400: "#68d391", 500: "#2f855a", 600: "#276749", 700: "#22543d", 900: "#1c4532" },
+        paper: { DEFAULT: "var(--color-paper)", 2: "var(--color-paper-2)", 3: "var(--color-paper-3)" },
+        ink: { DEFAULT: "var(--color-ink)", 2: "var(--color-ink-2)" },
+        muted: "var(--color-muted)",
+        rule: "var(--color-rule)",
+        brand: { DEFAULT: "var(--color-accent)", deep: "var(--color-accent-deep)", tint: "var(--color-accent-tint)" },
+        error: "var(--color-error)",
       },
+      borderRadius: { card: "var(--radius-card)" },
     },
   },
   plugins: [],

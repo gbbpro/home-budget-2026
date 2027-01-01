@@ -1,6 +1,8 @@
+import Link from "next/link";
 import Nav from "@/components/Nav";
 import ThemeToggle from "@/components/ThemeToggle";
 import PrivacyToggle from "@/components/PrivacyToggle";
+import { Mark } from "@/components/ui";
 import { logout } from "../actions";
 import { requireSession } from "@/lib/session";
 
@@ -8,32 +10,23 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const session = await requireSession();
+  const signOut = <form action={logout}><button type="submit" className="btn-text">Sign out</button></form>;
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center justify-between gap-4">
-            <span className="whitespace-nowrap font-semibold text-brand-700 dark:text-brand-300">⌂ Home Budget</span>
-            <div className="flex items-center gap-1 sm:hidden">
-              <PrivacyToggle />
-            <ThemeToggle />
-              <form action={logout}>
-                <button className="btn-ghost whitespace-nowrap text-xs">Sign out</button>
-              </form>
-            </div>
-          </div>
-          <Nav />
-          <div className="hidden items-center gap-2 sm:flex">
-            <span className="text-sm text-stone-500 dark:text-stone-400">Hi, {session.name}</span>
+      <a href="#main" className="skip">Skip to content</a>
+      <header className="sticky top-0 z-10 border-b border-rule bg-paper">
+        <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-2 xl:flex-nowrap">
+          <Link href="/" className="mr-auto inline-flex min-h-10 items-center gap-2 whitespace-nowrap font-semibold no-underline xl:mr-0"><Mark /> Home Budget</Link>
+          <div className="flex items-center xl:order-last">
+            <span className="small mr-2 hidden whitespace-nowrap text-muted sm:inline">Hi, {session.name}</span>
             <PrivacyToggle />
             <ThemeToggle />
-            <form action={logout}>
-              <button className="btn-ghost whitespace-nowrap text-xs">Sign out</button>
-            </form>
+            <div className="hidden sm:block">{signOut}</div>
           </div>
+          <Nav signOut={signOut} />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main id="main" className="shell pb-16 pt-8 md:pt-10">{children}</main>
     </>
   );
 }

@@ -1,0 +1,29 @@
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem; --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem; --text-lead: 1rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1200px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(98.6% 0.005 157); --color-paper-2: oklch(96.2% 0.008 157); --color-paper-3: oklch(92.5% 0.012 157);
+  --color-ink: oklch(21% 0.014 157); --color-ink-2: oklch(37% 0.014 157); --color-muted: oklch(50% 0.014 157);
+  --color-rule: oklch(88% 0.012 157);
+  --color-accent: oklch(46.4% 0.082 160); --color-accent-deep: oklch(40.4% 0.067 161); --color-accent-tint: oklch(92.3% 0.030 161); --color-accent-ink: oklch(98.6% 0.005 157); --color-focus: oklch(46.4% 0.082 160);
+  --font-display: var(--font-figtree), ui-sans-serif, system-ui, sans-serif; --font-body: var(--font-figtree), ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
+  --text-figure: 2.986rem;
+  --radius-card: 6px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em;
+}
+/* Here as well as in base.css: that file sits in a layer, so the :root above would win over it. */
+@media (max-width: 60rem) { :root { --gutter: 24px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --gap-columns: 16px; } }
+/* Dark: the same roles re-derived on the same hue. ThemeToggle and the script in app/layout.tsx set .dark. */
+html.dark {
+  --color-paper: oklch(17% 0.01 157); --color-paper-2: oklch(21% 0.012 157); --color-paper-3: oklch(27% 0.014 157);
+  --color-ink: oklch(94% 0.008 157); --color-ink-2: oklch(82% 0.012 157); --color-muted: oklch(69% 0.014 157);
+  --color-rule: oklch(33% 0.014 157);
+  --color-accent: oklch(73% 0.1 160); --color-accent-deep: oklch(80% 0.09 160); --color-accent-tint: oklch(32% 0.045 160); --color-accent-ink: oklch(17% 0.01 157); --color-focus: oklch(73% 0.1 160);
+  --color-error: oklch(73% 0.14 27);
+}

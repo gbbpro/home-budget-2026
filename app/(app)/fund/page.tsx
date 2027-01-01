@@ -1,7 +1,7 @@
 import { addFundTransaction, deleteFundTransaction, saveMonthlyContribution } from "@/app/actions";
 import { getFundBalance, getFundTransactions, getProjects, getSetting } from "@/lib/db";
 import { fmtDate, todayLocal, usd } from "@/lib/money";
-import { Card, Empty, Field, PageHeader, Stat } from "@/components/ui";
+import { amountProps, Empty, Field, Figure, Figures, PageHeader } from "@/components/ui";
 import SubmitButton from "@/components/SubmitButton";
 import ConfirmButton from "@/components/ConfirmButton";
 
@@ -19,76 +19,74 @@ export default async function FundPage() {
     <>
       <PageHeader title="Home improvement fund" subtitle="Money set aside for projects around the house" />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Balance" value={usd(balance, true)} tone={balance >= 0 ? "good" : "bad"} />
-        <Stat label="Planned monthly" value={usd(monthly)} />
-        <Stat label={`Added in ${year}`} value={usd(ytdIn)} />
-        <Stat label={`Spent in ${year}`} value={usd(ytdOut)} />
-      </div>
+      <Figures>
+        <Figure lead label="Balance" value={usd(balance, true)} bad={balance < 0} />
+        <Figure label="Planned monthly" value={usd(monthly)} />
+        <Figure label={`Added in ${year}`} value={usd(ytdIn)} />
+        <Figure label={`Spent in ${year}`} value={usd(ytdOut)} />
+      </Figures>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <h2 className="mb-3 font-semibold">Record money in or out</h2>
-          <form action={addFundTransaction} className="grid gap-3 sm:grid-cols-2">
-            <div className="flex gap-2 sm:col-span-2">
-              <label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 dark:has-[:checked]:bg-brand-900/40">
-                <input type="radio" name="kind" value="deposit" defaultChecked className="accent-brand-600" /> Deposit
-              </label>
-              <label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-stone-300 dark:border-stone-700 px-3 py-2 text-sm has-[:checked]:border-red-400 dark:has-[:checked]:border-red-500 has-[:checked]:bg-red-50 dark:has-[:checked]:bg-red-950/40">
-                <input type="radio" name="kind" value="withdraw" className="accent-red-600" /> Spend
-              </label>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="well">
+          <h2 className="mb-4">Record money in or out</h2>
+          <form action={addFundTransaction} className="grid gap-4 sm:grid-cols-2">
+            <div className="flex gap-2 sm:col-span-2" role="radiogroup" aria-label="Deposit or spend">
+              <label className="choice"><input type="radio" name="kind" value="deposit" defaultChecked /> Deposit</label>
+              <label className="choice"><input type="radio" name="kind" value="withdraw" /> Spend</label>
             </div>
-            <Field label="Amount"><input name="amount" inputMode="decimal" required placeholder="0.00" className="input" /></Field>
+            <Field label="Amount"><input name="amount" required placeholder="0.00" {...amountProps} /></Field>
             <Field label="Date"><input name="tx_date" type="date" defaultValue={today} className="input" /></Field>
-            <Field label="For project (optional)">
+            <Field label="For project (optional)" className="sm:col-span-2">
               <select name="project_id" className="input" defaultValue="">
-                <option value="">—</option>
+                <option value="">None</option>
                 {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             </Field>
-            <Field label="Note"><input name="note" placeholder="Paycheck transfer, Home Depot…" className="input" /></Field>
+            <Field label="Note" className="sm:col-span-2"><input name="note" placeholder="Paycheck transfer, Home Depot…" className="input" /></Field>
             <div className="sm:col-span-2"><SubmitButton>Save</SubmitButton></div>
           </form>
-        </Card>
+        </div>
 
-        <Card>
-          <h2 className="mb-1 font-semibold">Monthly contribution</h2>
-          <p className="mb-3 text-sm text-stone-500 dark:text-stone-400">How much you plan to set aside each month. It's subtracted on the overview and used to forecast when projects are affordable.</p>
-          <form action={saveMonthlyContribution} className="flex gap-2">
-            <input name="amount" inputMode="decimal" defaultValue={monthly || ""} placeholder="0" className="input" />
-            <SubmitButton>Set</SubmitButton>
-          </form>
-        </Card>
-      </div>
+        <div className="min-w-0">
+          <section>
+            <h2 id="contribution">Monthly contribution</h2>
+            <p id="contribution-help" className="small mb-4 mt-2 text-muted">How much you plan to set aside each month. It’s subtracted on the overview and used to forecast when projects are affordable.</p>
+            <form action={saveMonthlyContribution} className="flex max-w-xs gap-2">
+              <input name="amount" aria-labelledby="contribution" aria-describedby="contribution-help" defaultValue={monthly || ""} placeholder="0" {...amountProps} />
+              <SubmitButton className="btn btn-quiet">Set</SubmitButton>
+            </form>
+          </section>
 
-      <h2 className="mb-2 mt-8 font-semibold">History</h2>
-      {txs.length === 0 ? (
-        <Empty>No deposits or spending recorded yet.</Empty>
-      ) : (
-        <Card className="p-0 sm:p-0">
-          <ul className="divide-y divide-stone-100 dark:divide-stone-800">
-            {txs.map((t) => (
-              <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
-                <div className="min-w-0">
-                  <div className="truncate font-medium">{t.note || (t.amount > 0 ? "Deposit" : "Spent")}</div>
-                  <div className="text-xs text-stone-500 dark:text-stone-400">
-                    {[fmtDate(t.tx_date), t.project_name, t.created_by && `by ${t.created_by}`].filter(Boolean).join(" · ")}
+        <section className="mt-10">
+          <h2 className="mb-3">History</h2>
+          {txs.length === 0 ? (
+            <Empty>No deposits or spending recorded yet.</Empty>
+          ) : (
+            <ul className="ledger">
+              {txs.map((t) => (
+                <li key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-3">
+                  <div className="min-w-0 break-words">
+                    {t.note || (t.amount > 0 ? "Deposit" : "Spent")}
+                    <div className="small flex flex-wrap gap-x-4 text-muted">
+                      <span className="date">{fmtDate(t.tx_date)}</span>
+                      {t.project_name && <span>{t.project_name}</span>}
+                      {t.created_by && <span>by {t.created_by}</span>}
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-1">
-                  <span className={`whitespace-nowrap font-semibold tabular-nums ${t.amount > 0 ? "text-brand-600 dark:text-brand-400" : "text-red-600 dark:text-red-400"}`}>
+                  <span className={`num font-semibold ${t.amount > 0 ? "text-brand" : ""}`}>
                     {t.amount > 0 ? "+" : "−"}{usd(Math.abs(t.amount), true)}
                   </span>
-                  <form action={deleteFundTransaction}>
+                  <form action={deleteFundTransaction} className="delete-quiet">
                     <input type="hidden" name="id" value={t.id} />
-                    <ConfirmButton message="Delete this entry?">✕</ConfirmButton>
+                    <ConfirmButton message="Delete this entry?" label={`Delete ${t.note || (t.amount > 0 ? "deposit" : "spending")}, ${fmtDate(t.tx_date)}`} />
                   </form>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        </div>
+      </div>
     </>
   );
 }

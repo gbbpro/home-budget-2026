@@ -53,7 +53,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
     <button
       type="button"
       onClick={cycle}
-      className={`btn-ghost gap-1 text-xs ${className}`}
+      className={`btn-text gap-1 ${className}`}
       aria-label={`Theme: ${LABEL[mode]}. Tap to change.`}
       title={`Theme: ${LABEL[mode]}`}
     >

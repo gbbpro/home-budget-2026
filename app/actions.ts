@@ -20,7 +20,14 @@ const money = (fd: FormData, k: string) => {
   const v = str(fd, k);
   if (v === null) return null;
   const n = Number(v.replace(/[$,\s]/g, ""));
-  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+  // Never store a typo as $0: the forms catch it first, this is the backstop.
+  if (!Number.isFinite(n)) throw new Error(`Not an amount: ${k}`);
+  return Math.round(n * 100) / 100;
+};
+const requiredMoney = (fd: FormData, k: string) => {
+  const n = money(fd, k);
+  if (n === null) throw new Error(`Missing amount: ${k}`);
+  return n;
 };
 const int = (fd: FormData, k: string) => {
   const v = str(fd, k);
@@ -70,7 +77,7 @@ export async function saveIncome(fd: FormData) {
   await requireSession();
   const name = str(fd, "name") ?? "Income";
   const owner = str(fd, "owner");
-  const amount = money(fd, "amount") ?? 0;
+  const amount = requiredMoney(fd, "amount");
   const frequency = str(fd, "frequency") ?? "monthly";
   const notes = str(fd, "notes");
   const rowId = int(fd, "id");
@@ -93,7 +100,7 @@ export async function saveBill(fd: FormData) {
   await requireSession();
   const name = str(fd, "name") ?? "Bill";
   const category = str(fd, "category") ?? "Other";
-  const amount = money(fd, "amount") ?? 0;
+  const amount = requiredMoney(fd, "amount");
   const frequency = str(fd, "frequency") ?? "monthly";
   let dueDay = int(fd, "due_day");
   if (dueDay !== null && (dueDay < 1 || dueDay > 31)) dueDay = null;
@@ -120,7 +127,7 @@ export async function deleteBill(fd: FormData) {
 export async function addFundTransaction(fd: FormData) {
   const session = await requireSession();
   const kind = str(fd, "kind") === "withdraw" ? -1 : 1;
-  const amount = Math.abs(money(fd, "amount") ?? 0) * kind;
+  const amount = Math.abs(requiredMoney(fd, "amount")) * kind;
   if (amount === 0) return;
   const txDate = str(fd, "tx_date") ?? todayLocal();
   const note = str(fd, "note");
@@ -150,7 +157,7 @@ export async function saveProject(fd: FormData) {
   const name = str(fd, "name") ?? "Project";
   const room = str(fd, "room");
   const description = str(fd, "description");
-  const estimate = money(fd, "estimate") ?? 0;
+  const estimate = requiredMoney(fd, "estimate");
   const actual = money(fd, "actual_cost");
   const priority = Math.min(3, Math.max(1, int(fd, "priority") ?? 2));
   const status = str(fd, "status") ?? "idea";
@@ -223,7 +230,8 @@ export async function saveHolding(fd: FormData) {
   const symbol = (str(fd, "symbol") ?? "").toUpperCase();
   if (!symbol) return;
   const name = str(fd, "name");
-  const shares = Number(String(fd.get("shares") ?? "0").replace(/[,\s]/g, "")) || 0;
+  const shares = Number((str(fd, "shares") ?? "0").replace(/[,\s]/g, ""));
+  if (!Number.isFinite(shares)) throw new Error("Not a number: shares");
   const cost = money(fd, "cost_basis");
   const manualPrice = money(fd, "price");
   const rowId = int(fd, "id");

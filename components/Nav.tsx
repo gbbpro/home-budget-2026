@@ -12,24 +12,39 @@ const LINKS = [
   { href: "/projects", label: "Projects" },
 ];
 
-export default function Nav() {
+/** A row of links on wide screens; a menu on a phone, where seven links don't fit. */
+export default function Nav({ signOut }: { signOut: React.ReactNode }) {
   const path = usePathname();
-  return (
-    <nav className="-mx-1 flex flex-wrap gap-1">
+  const links = (
+    <nav className="nav" aria-label="Main">
       {LINKS.map((l) => {
         const active = l.href === "/" ? path === "/" : path.startsWith(l.href);
         return (
-          <Link
-            key={l.href}
-            href={l.href}
-            className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium ${
-              active ? "bg-brand-600 text-white" : "text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800"
-            }`}
-          >
+          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
             {l.label}
           </Link>
         );
       })}
     </nav>
+  );
+  return (
+    <>
+      <details
+        key={path} // closes after moving to another page
+        className="sm:hidden"
+        onKeyDown={(e) => {
+          if (e.key !== "Escape") return;
+          e.currentTarget.open = false;
+          e.currentTarget.querySelector("summary")?.focus();
+        }}
+      >
+        <summary className="rounded-card"><span className="btn btn-quiet">Menu</span></summary>
+        <div className="menu">
+          {links}
+          <div className="mt-2 border-t border-rule pt-2">{signOut}</div>
+        </div>
+      </details>
+      <div className="-ml-3 hidden w-full min-w-0 sm:block xl:ml-0 xl:w-auto xl:flex-1">{links}</div>
+    </>
   );
 }

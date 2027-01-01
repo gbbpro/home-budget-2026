@@ -1,7 +1,7 @@
 import { deleteAccount, updateBalance } from "@/app/actions";
 import { CASH_KINDS, getAccountViews, isCashKind, kindLabel } from "@/lib/accounts";
 import { usd } from "@/lib/money";
-import { Bar, Card, Disclosure, Empty, PageHeader, Stat } from "@/components/ui";
+import { AddPanel, amountProps, Bar, deleteFormClass, EditPanel, Empty, Figure, Figures, PageHeader } from "@/components/ui";
 import AccountForm from "@/components/AccountForm";
 import SubmitButton from "@/components/SubmitButton";
 import ConfirmButton from "@/components/ConfirmButton";
@@ -14,64 +14,63 @@ export default async function SavingsPage() {
 
   return (
     <>
-      <PageHeader title="Savings" subtitle="Bank, savings and cash accounts" />
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Stat label="Total saved" value={usd(total)} tone="good" />
-        <Stat label="Interest / month" value={usd(monthlyInterest)} hint="estimated from APY" />
-        <Stat label="Average APY" value={`${blendedApy.toFixed(2)}%`} hint="weighted by balance" />
+      <div className="relative">
+        <PageHeader title="Savings" subtitle="Bank, savings and cash accounts" />
+        <AddPanel action="Add account" open={accounts.length === 0}><AccountForm kinds={CASH_KINDS} /></AddPanel>
       </div>
 
-      <Card className="my-4">
-        <Disclosure open={accounts.length === 0} summary={<span className="btn">+ Add account</span>}>
-          <AccountForm kinds={CASH_KINDS} />
-        </Disclosure>
-      </Card>
+      <Figures>
+        <Figure lead label="Total saved" value={usd(total)} />
+        <Figure label="Interest / month" value={usd(monthlyInterest)} hint="estimated from APY" />
+        <Figure label="Average APY" value={`${blendedApy.toFixed(2)}%`} hint="weighted by balance" />
+      </Figures>
 
       {accounts.length === 0 ? (
         <Empty>No savings accounts yet.</Empty>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <ul className="ledger">
           {accounts.map((a) => (
-            <Card key={a.id}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="truncate font-medium">{a.name}</div>
-                  <div className="text-xs text-stone-500 dark:text-stone-400">
-                    {[kindLabel(a.kind), a.institution, a.owner, a.apy ? `${a.apy}% APY` : null].filter(Boolean).join(" · ")}
+            <li key={a.id} className="py-5">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-6 gap-y-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,16rem)_9rem_16rem]">
+                <div className="min-w-0 break-words">
+                  <h2 className="text-base">{a.name}</h2>
+                  <div className="small flex flex-wrap gap-x-4 text-muted">
+                    <span>{kindLabel(a.kind)}</span>
+                    {a.institution && <span>{a.institution}</span>}
+                    {a.owner && <span>{a.owner}</span>}
+                    {a.apy ? <span>{a.apy}% APY</span> : null}
                   </div>
                 </div>
-                <div className="text-right text-xl font-semibold tabular-nums">{usd(a.total, true)}</div>
-              </div>
-
-              {a.goal ? (
-                <div className="mt-3">
-                  <Bar value={a.total} max={a.goal} />
-                  <div className="amt mt-1 text-xs text-stone-500 dark:text-stone-400">
-                    {a.total >= a.goal ? "✓ Goal reached" : `${usd(a.goal - a.total)} to go`} · goal {usd(a.goal)}
-                  </div>
+                <div className="text-right lg:order-3">
+                  <div className="num text-xl font-semibold">{usd(a.total, true)}</div>
+                  <div className="small text-muted">Updated {new Date(a.updated_at).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", year: "numeric" })}</div>
                 </div>
-              ) : null}
-
-              <form action={updateBalance} className="mt-3 flex gap-2">
-                <input type="hidden" name="id" value={a.id} />
-                <input name="cash_balance" inputMode="decimal" placeholder="New balance" aria-label="New balance" className="input" />
-                <SubmitButton>Update</SubmitButton>
-              </form>
-              <div className="mt-1 text-[11px] text-stone-400 dark:text-stone-500">Updated {new Date(a.updated_at).toLocaleDateString("en-US", { timeZone: "America/Denver", month: "short", day: "numeric", year: "numeric" })}</div>
-
-              <div className="mt-2 border-t border-stone-100 dark:border-stone-800 pt-2">
-                <Disclosure summary={<span className="text-sm text-brand-600 dark:text-brand-400">Edit details</span>}>
-                  <AccountForm account={a} kinds={CASH_KINDS} />
-                  <form action={deleteAccount} className="mt-2">
-                    <input type="hidden" name="id" value={a.id} />
-                    <ConfirmButton message={`Delete ${a.name}?`} />
-                  </form>
-                </Disclosure>
+                <div className={`col-span-2 lg:order-2 lg:col-span-1 lg:block lg:pt-2 ${a.goal ? "" : "hidden"}`}>
+                  {a.goal ? (
+                    <>
+                      <Bar value={a.total} max={a.goal} />
+                      <div className="amt small mt-1 w-fit text-muted">
+                        {a.total >= a.goal ? `Goal of ${usd(a.goal)} reached` : `${usd(a.goal - a.total)} to go to reach ${usd(a.goal)}`}
+                      </div>
+                    </>
+                  ) : null}
+                </div>
+                <form action={updateBalance} className="col-span-2 flex gap-2 lg:order-4 lg:col-span-1">
+                  <input type="hidden" name="id" value={a.id} />
+                  <input name="cash_balance" placeholder="New balance" aria-label={`New balance for ${a.name}`} {...amountProps} />
+                  <SubmitButton className="btn btn-quiet">Update</SubmitButton>
+                </form>
               </div>
-            </Card>
+              <EditPanel label="Edit details">
+                <AccountForm account={a} kinds={CASH_KINDS} />
+                <form action={deleteAccount} className={deleteFormClass}>
+                  <input type="hidden" name="id" value={a.id} />
+                  <ConfirmButton message={`Delete ${a.name}?`} label={`Delete ${a.name}`} />
+                </form>
+              </EditPanel>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </>
   );
